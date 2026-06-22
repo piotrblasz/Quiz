@@ -4,12 +4,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-import TriviaGame from "@/pages/trivia-game";
+import GoldDashboard from "@/pages/gold-dashboard";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={TriviaGame} />
+      <Route path="/" component={GoldDashboard} />
       <Route component={NotFound} />
     </Switch>
   );

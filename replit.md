@@ -1,8 +1,8 @@
-# Demon Slayer Trivia Game
+# Gold (XAU/USD) Forex Analyzer
 
 ## Overview
 
-This is a full-stack trivia game application themed around the popular anime/manga series Demon Slayer. The application features an interactive quiz interface where users can answer multiple-choice questions about Demon Slayer characters, techniques, and story elements. Players can track their scores, view real-time statistics, and compete for high scores. The game provides immediate feedback after each answer and displays comprehensive results at the end.
+This is a full-stack technical analysis dashboard for Gold (XAU/USD). It shows the current trend direction (bullish/bearish/neutral), price action with support & resistance levels, key indicators (RSI, MACD, moving averages, volume when available), and a resulting trading bias (up/down) with a plain-English explanation of every signal that contributed to it. All analysis is generated automatically from technical indicators for educational purposes only — it is **not financial advice**.
 
 ## User Preferences
 
@@ -11,66 +11,36 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### Frontend Architecture
-- **Framework**: React 18 with TypeScript for type-safe component development
-- **Build Tool**: Vite for fast development and optimized production builds
-- **Routing**: Wouter for lightweight client-side routing
-- **State Management**: React hooks for local state, TanStack Query for server state management
-- **UI Components**: Radix UI primitives with shadcn/ui component library for consistent, accessible design
-- **Styling**: Tailwind CSS with custom CSS variables for theming and responsive design
-- **Theme**: Custom Demon Slayer-inspired dark theme with teal, orange, and red accent colors
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Routing**: Wouter
+- **State Management**: TanStack Query (polls the analysis/candles endpoints every 60s)
+- **UI Components**: Radix UI primitives with shadcn/ui
+- **Charts**: Recharts — custom candlestick rendering (via a `Bar` with a custom shape), RSI/MACD/volume panels, support & resistance reference lines
+- **Styling**: Tailwind CSS, dark theme by default
 
 ### Backend Architecture
-- **Runtime**: Node.js with Express.js framework
-- **Language**: TypeScript for full-stack type safety
-- **API Design**: RESTful endpoints following conventional HTTP methods
-- **Data Storage**: In-memory storage with interface for future database integration
-- **Validation**: Zod schemas for request/response validation and type inference
-- **Development**: Hot module replacement with Vite middleware integration
+- **Runtime**: Node.js with Express.js, TypeScript throughout
+- **Market data**: `server/services/marketData.ts` — pulls live XAU/USD candles from [Twelve Data](https://twelvedata.com) when `TWELVE_DATA_API_KEY` is set, with a 5-minute in-memory cache. Falls back to a realistic simulated random-walk dataset when no key is configured or the live request fails, so the app always works out of the box. The active `dataSource` ("live" | "simulated") is surfaced in every API response and shown as a badge in the UI.
+- **Indicators**: `server/services/indicators.ts` — SMA(20/50/200), EMA(12/26), RSI(14), MACD(12,26,9), implemented as pure functions over the close-price series.
+- **Support & resistance**: `server/services/supportResistance.ts` — swing high/low (fractal) detection with clustering, plus classic floor pivot points (P/R1/R2/S1/S2).
+- **Signal engine**: `server/services/signalEngine.ts` — a transparent, rule-based scoring system that combines moving-average structure, MACD, RSI, and proximity to support/resistance into a trend (bullish/bearish/neutral), a trading bias (up/down), a confidence percentage, and a list of human-readable explanations for each contributing signal.
+
+### API Endpoints
+- `GET /api/gold/quote?interval=1day|1h` — current price, change, % change
+- `GET /api/gold/candles?interval=1day|1h` — OHLCV candles merged with per-bar indicator values (for charting)
+- `GET /api/gold/analysis?interval=1day|1h` — full analysis: trend, bias, confidence, indicator snapshot, support/resistance levels, signal explanations, and the risk disclaimer
 
 ### Data Layer
-- **ORM**: Drizzle ORM configured for PostgreSQL with type-safe database operations
-- **Schema**: Centralized schema definitions in shared directory for client/server consistency
-- **Migrations**: Drizzle migrations for database version control
-- **Connection**: Neon serverless database integration for PostgreSQL hosting
-
-### Component Architecture
-- **Game Flow**: Modular components for different game states (header, question card, feedback, completion)
-- **UI Library**: Comprehensive component library with variants for buttons, cards, dialogs, and form elements
-- **Accessibility**: Built-in ARIA attributes and keyboard navigation support
-- **Responsive Design**: Mobile-first approach with tablet and desktop optimizations
-
-### Development Environment
-- **Replit Integration**: Custom plugins for development banner and error handling
-- **TypeScript**: Strict configuration with path mapping for clean imports
-- **Code Quality**: ESM modules throughout the application
-- **Asset Management**: Centralized asset handling with Vite resolver
+No database is used — everything is computed on the fly from the fetched/simulated candle series. There is no persistence requirement for this MVP.
 
 ## External Dependencies
 
-### Database & ORM
-- **Neon Database**: Serverless PostgreSQL for production data storage
-- **Drizzle ORM**: Type-safe database operations and schema management
-- **Drizzle Kit**: Database migration and schema synchronization tools
+### Market Data
+- **Twelve Data** (optional): free-tier XAU/USD time series API. Configure via `TWELVE_DATA_API_KEY` in `.env` (see `.env.example`). Without a key, the app uses simulated data automatically.
 
 ### UI & Styling
-- **Radix UI**: Headless UI primitives for accessibility and behavior
-- **Tailwind CSS**: Utility-first CSS framework for rapid styling
-- **Class Variance Authority**: Component variant management
-- **Lucide React**: Consistent icon library for UI elements
-
-### Development Tools
-- **TanStack Query**: Server state management with caching and synchronization
-- **React Hook Form**: Form management with validation
-- **Wouter**: Minimal routing library for single-page application navigation
-- **Date-fns**: Date manipulation and formatting utilities
+- Radix UI, Tailwind CSS, Recharts, Lucide React icons
 
 ### Build & Development
-- **Vite**: Build tool with hot module replacement and optimization
-- **ESBuild**: Fast JavaScript bundler for production builds
-- **TSX**: TypeScript execution for development server
-- **PostCSS**: CSS processing with Tailwind and Autoprefixer
-
-### Validation & Types
-- **Zod**: Runtime type validation and schema generation
-- **TypeScript**: Static type checking and IDE support
-- **Drizzle Zod**: Integration between Drizzle schemas and Zod validation
+- Vite, ESBuild, TSX, PostCSS
