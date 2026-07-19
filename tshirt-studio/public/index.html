@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>T-shirt Studio – ChatGPT + Canva + Printful</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>🎨 T-shirt Studio</h1>
+    <p>Wpisz temat lub niszę → dostaniesz grafikę, opis produktu, słowa kluczowe SEO i sugestie nisz. Stąd wyślesz gotowiec do Canva i Printful.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <form id="generate-form">
+        <label>
+          Temat / nisza
+          <input type="text" id="topic" placeholder="np. koty programiści, górskie wędrówki, motywacja siłowa" required />
+        </label>
+        <label>
+          Styl graficzny (opcjonalnie)
+          <input type="text" id="style" placeholder="np. minimalistyczny vector, retro, line art" />
+        </label>
+        <label>
+          Grupa docelowa (opcjonalnie)
+          <input type="text" id="audience" placeholder="np. programiści, miłośnicy psów" />
+        </label>
+        <button type="submit" id="generate-btn">Generuj</button>
+      </form>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section class="panel result" id="result" hidden>
+      <div class="result-grid">
+        <img id="preview" alt="Wygenerowana grafika" />
+        <div class="details">
+          <h2 id="title"></h2>
+          <p id="description"></p>
+
+          <h3>Słowa kluczowe SEO</h3>
+          <ul id="keywords" class="chips"></ul>
+
+          <h3>Sugerowane nisze</h3>
+          <ul id="niches" class="chips"></ul>
+
+          <div class="actions">
+            <button id="canva-btn">Wyślij do Canva</button>
+            <button id="printful-btn">Publikuj w Printful</button>
+          </div>
+          <p id="canva-connect-hint" class="hint" hidden>
+            Konto Canva nie jest połączone. <a href="/api/canva/auth" target="_blank" rel="noopener">Połącz z Canva</a>, a potem spróbuj ponownie.
+          </p>
+          <p id="action-status" class="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
